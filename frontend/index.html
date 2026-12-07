@@ -201,23 +201,27 @@ svg#map,svg#lmap,svg#smap{display:block;width:100%;height:min(52vh,420px);backgr
 .rscrim.rscrim-on{display:block}
 
 /* replay: lock map+controls to one screen on phone (no page scroll) */
-body.replay-lock{overflow:hidden;height:100dvh;padding-bottom:0}
-body.replay-lock header{flex-shrink:0}
+body.replay-lock{
+  display:flex;flex-direction:column;overflow:hidden;height:100dvh;padding-bottom:0;
+}
+body.replay-lock header{flex:0 0 auto;order:1}
 body.replay-lock #rv1{
-  padding:8px 12px 6px;gap:10px;align-items:center;flex-shrink:0;
+  order:2;flex:0 0 auto;padding:8px 12px 6px;gap:10px;align-items:center;
 }
 body.replay-lock #rv1 h1{font-size:1rem!important}
 body.replay-lock #rv1 small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.35}
 body.replay-lock #rv2{
-  display:flex;flex-direction:column;gap:0;
-  height:calc(100dvh - 52px - 64px - var(--bot));
-  max-height:calc(100dvh - 52px - 64px - var(--bot));
-  padding:0 10px 8px;overflow:hidden;margin:0;
+  order:3;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:0;
+  padding:0 10px 8px;overflow:hidden;margin:0;height:auto;max-height:none;
+}
+body.replay-lock #tabbar{
+  order:4;position:static;flex:0 0 auto;
+  padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));
 }
 body.replay-lock #rmain{
   flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;
 }
-body.replay-lock #rmain .mapwrap{flex:1 1 auto;min-height:140px;position:relative}
+body.replay-lock #rmain .mapwrap{flex:1 1 auto;min-height:120px;position:relative}
 body.replay-lock #rmain #map{height:100%!important;width:100%;display:block;touch-action:none}
 body.replay-lock #rmain .stats{
   flex:0 0 auto;grid-template-columns:repeat(3,1fr);gap:4px 8px;
@@ -235,8 +239,7 @@ body.replay-lock #rmain .bar #tlab{display:none}
 body.replay-lock #rmain .bar #play{min-height:40px;padding:8px 12px;flex:0 0 auto}
 body.replay-lock #rmain .sp{display:flex;gap:4px;flex:0 0 auto}
 body.replay-lock #rmain .sp button{min-height:36px;padding:4px 8px;font-size:12px}
-body.replay-lock .rfab{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-body.replay-lock #tabbar{position:fixed}
+body.replay-lock .rfab{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 
 /* —— Live map (phone: map-first) —— */
 #lv.live{padding:0 0 12px;display:flex;flex-direction:column;gap:0}
