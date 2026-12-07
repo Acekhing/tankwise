@@ -28,6 +28,10 @@ npm install
 npm run studio
 ```
 
+## Live demo
+
+Frontend (Vercel): https://tankwise-six.vercel.app
+
 ## Remotes
 
 Personal GitHub: https://github.com/Acekhing/tankwise
