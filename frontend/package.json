@@ -1,0 +1,10 @@
+{
+  "name": "tankwise-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "description": "TankWise static product demo",
+  "scripts": {
+    "dev": "python3 -m http.server 5173",
+    "start": "python3 -m http.server 5173"
+  }
+}

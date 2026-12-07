@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# local tooling / envs
+.motion/
+.cursor/
+.DS_Store
+.env
+.env.*
+*.pem
+.idea/
+.vscode/
+
+# pitch intermediates (keep scripts + final output)
+pitch/work/**/mp4frames/
+pitch/work/**/probe/
+pitch/work/**/audit2/
+pitch/work/**/post/
+pitch/work/**/vo/
+pitch/work/**/vo_lines/
+pitch/work/**/audit_*.png
+pitch/work/**/silent.mp4
+pitch/work/**/wide.mp4

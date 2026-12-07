@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"><title>Tankwise · Fleet fuel control</title>
+<meta name="favicon" content="⛽">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f2f5f9;--card:#fff;--ink:#0f1c2e;--mute:#64748b;--line:#e3e8ef;--accent:#0b8f84;--idle:#e0900b;--bad:#dc3d33;--ok:#12975f;--blue:#2f6fe4;
+--land:#e9eef2;--park:#d2ebdb;--water:#b6d9f2;--road:#fff;--roadl:#d3dce6;--route:#0b8f84;--soft:#f0f4f8;--navy:#0b1a2f;--navy2:#14294a;--sh:0 1px 2px rgba(11,26,47,.05),0 10px 30px rgba(11,26,47,.07)}
+:root{color-scheme:light}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 380px at 12% -8%,#d9e8ff 0,transparent 62%),var(--bg);color:var(--ink);font:14px/1.5 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:20px;padding:12px 28px;background:linear-gradient(100deg,var(--navy),var(--navy2));color:#fff;flex-wrap:wrap;box-shadow:0 6px 24px rgba(11,26,47,.28)}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.03em;display:flex;gap:10px;align-items:center}
+.logo i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#19c3b2,#2f6fe4);display:inline-block;position:relative;box-shadow:0 4px 14px rgba(25,195,178,.45)}
+.logo i:after{content:"";position:absolute;left:10px;top:7px;width:12px;height:17px;border-radius:50% 50% 50% 50%/68% 68% 32% 32%;background:#fff}
+nav{display:flex;gap:4px;color:#b8c4d6;margin-left:auto;flex-wrap:wrap}
+nav a{color:inherit;text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer;transition:.15s}nav a:hover{background:rgba(255,255,255,.09);color:#fff}nav a.on{background:rgba(25,195,178,.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(25,195,178,.55)}
+.sub{display:flex;gap:14px;align-items:center;padding:14px 24px 6px;flex-wrap:wrap}
+.sub h1{font-size:18px;margin:0}.sub small{color:var(--mute)}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:8px 24px 24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mapwrap{position:relative}
+svg#map{display:block;width:100%;height:auto;background:var(--land)}
+.layers{position:absolute;top:12px;left:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:grid;gap:4px;font-size:13px}
+.layers label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.veh{position:absolute;top:12px;right:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+.veh b{display:block}
+.legend{position:absolute;left:12px;bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--mute);display:flex;gap:12px;flex-wrap:wrap;max-width:90%}
+.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.stats div span{display:block;color:var(--mute);font-size:12px}
+.stats div b{font-size:16px}
+.bar{display:flex;gap:12px;align-items:center;padding:4px 16px 14px}
+.bar input[type=range]{flex:1;accent-color:var(--accent)}
+.sp button{padding:3px 8px;font-size:12px}.sp button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+.spark{padding:0 16px 14px}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-radius:0;background:none;padding:12px 16px;color:var(--mute);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.pane{padding:6px 16px 16px;max-height:560px;overflow:auto}
+.ev{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 6px;border-radius:8px;cursor:pointer}
+.ev:hover,.ev.sel{background:var(--soft)}
+.dot{width:24px;height:24px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--c)}
+.ev h4{margin:0;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.ev p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.tag{font-size:11px;border-radius:99px;padding:1px 8px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.tag.bad{background:var(--bad);color:#fff}.tag.ok{background:var(--ok);color:#fff}.tag.idle{background:var(--idle);color:#1b1200}
+.detail{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--soft)}
+.detail h3{margin:0 0 2px;font-size:15px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:10px 0;font-size:13px}.kv span{color:var(--mute)}
+.pump{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:13px}
+.pump small{color:var(--mute);display:block}
+.alert{border-left:3px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);padding:8px 10px;border-radius:0 8px 8px 0;margin:10px 0;font-size:13px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:10px}
+.sum div{background:var(--soft);border-radius:10px;padding:10px}.sum span{color:var(--mute);font-size:12px;display:block}.sum b{font-size:18px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}.tile span{color:var(--mute);font-size:12px;display:block}.tile b{font-size:20px}.tile small{color:var(--mute)}
+.chips{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.chips button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+.arow{display:grid;grid-template-columns:140px 1.1fr 2fr 110px 90px 110px;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);cursor:pointer}.arow:hover{background:var(--soft)}.arow.h{cursor:default;color:var(--mute);font-size:12px;border-top:0}.arow.h:hover{background:none}
+.why{padding:12px 16px;border-bottom:1px solid var(--line)}.why h3{margin:0 0 8px;font-size:14px}.wi{padding:8px 10px;border-left:3px solid var(--c);background:var(--soft);border-radius:0 12px 12px 0;margin-bottom:6px;cursor:pointer;font-size:13px}.wi b{display:block}.wi span{color:var(--mute)}
+.t5{grid-template-columns:repeat(5,1fr)}.lgrid{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:start}.fbar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 4px}.fbar i{display:block;height:100%;background:var(--accent)}.lmk{paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.frow{display:grid;grid-template-columns:var(--c);gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);cursor:pointer}.frow:hover{background:var(--soft)}.frow.h{cursor:default;color:var(--mute);font-size:12px;border-top:0}.frow.h:hover{background:none}
+@media (max-width:980px){.frow{grid-template-columns:1fr 1fr!important}.frow.h{display:none}#fv,#sv{padding:12px!important}.t5,.tiles{grid-template-columns:1fr 1fr}.lgrid{grid-template-columns:1fr}#lv{padding:12px!important}.arow{grid-template-columns:1fr 1fr}.arow.h{display:none}}
+@keyframes pulse{0%{r:14;opacity:.7}100%{r:30;opacity:0}}
+.pulse{animation:pulse 1.8s infinite}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media (max-width:980px){.main{grid-template-columns:1fr;padding:8px 12px 20px}.stats{grid-template-columns:repeat(3,1fr)}header,.sub{padding-left:12px;padding-right:12px}nav{margin-left:0}}
+h1{font-size:22px!important;letter-spacing:-.025em;font-weight:800;margin:0}
+.card{border-radius:18px;border:1px solid var(--line);box-shadow:var(--sh)}
+button{border-radius:10px;font-weight:600;transition:.15s}button:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(11,26,47,.1)}
+.tile{border-radius:16px;box-shadow:var(--sh);position:relative;padding:14px 18px;overflow:hidden}
+.tile:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--accent),var(--blue))}
+.tile b{font-size:26px;letter-spacing:-.02em;font-weight:800}
+.tile span{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700}
+.chips button{border-radius:999px;padding:6px 14px}.chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tag{font-weight:700;padding:2px 10px}
+.frow,.arow{padding:14px 18px}.frow.h,.arow.h{background:var(--soft);text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700}
+.detail{background:linear-gradient(180deg,var(--soft),var(--card))}.why{background:linear-gradient(180deg,#f5faff,var(--card))}.wi{border-radius:0 12px 12px 0}
+.layers,.veh,.legend{border-radius:12px;box-shadow:var(--sh);background:rgba(255,255,255,.93);backdrop-filter:blur(6px)}
+.stats{background:var(--soft)}.stats div b{font-size:18px;font-weight:800}.stats div span{text-transform:uppercase;letter-spacing:.05em;font-size:10px;font-weight:700}
+.sub{padding-top:22px}#play{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dot{box-shadow:0 2px 6px rgba(11,26,47,.2)}.sum div{border:1px solid var(--line);background:var(--card)}.ev{border-radius:12px}
+#tabbar,#more,.zm{display:none}
+@media (max-width:760px){
+body{font-size:15px;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+header{padding:12px 16px}nav{display:none}
+#tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px rgba(11,26,47,.08)}
+#tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;color:var(--mute);font-size:11px;font-weight:700;text-decoration:none;min-height:50px;cursor:pointer}
+#tabbar a.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+#more{position:fixed;right:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:6px}
+#more a{display:block;padding:13px 24px;font-weight:700;color:var(--ink);text-decoration:none;border-radius:10px}
+#av,#lv,#fv,#sv,#uv,#tv{padding:14px 14px 20px!important}.sub{padding:16px 14px 4px}.main{padding:8px 10px 16px}
+.tiles{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:12px -14px;padding:2px 14px 8px}.tile{flex:0 0 160px;scroll-snap-align:start}.tile b{font-size:22px}
+.chips{flex-wrap:nowrap!important;overflow-x:auto;margin-right:-14px!important;padding:0 14px 6px 0}.chips button{flex:0 0 auto;min-height:42px}
+button{min-height:42px}input:not([type]),input[type=text]{font-size:16px!important;min-height:44px}
+.frow.h,.arow.h{display:none!important}.frow,.arow{grid-template-columns:1fr 1fr!important;gap:10px 12px;padding:14px 16px}
+.frow>span:first-child,.arow>span:first-child,.arow>span:last-child{grid-column:1/-1}
+.frow>span[data-l]::before,.arow>span[data-l]::before{content:attr(data-l);display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.frow>span[data-l='']::before,.arow>span[data-l='']::before,.frow>span:first-child::before,.arow>span:first-child::before{display:none}
+.lgrid,.main{grid-template-columns:1fr}#sv .lgrid,#uv .lgrid{display:flex;flex-direction:column}#sv .lgrid>div:nth-child(2){order:-1}
+.pane,#llist{max-height:none}.stats{grid-template-columns:repeat(3,1fr);padding:12px}
+.bar{flex-wrap:wrap;padding:4px 14px 14px}.bar input[type=range]{flex:1 1 100%;order:5;height:32px}.sp button{min-height:36px}
+.veh{display:none}.layers{top:8px;left:8px;padding:6px 10px;font-size:12px}.legend{font-size:10px;gap:8px;left:8px;bottom:8px;padding:5px 8px;max-width:calc(100% - 70px)}
+#map,#lmap,#smap{height:min(58vh,460px)!important;width:100%;touch-action:none;display:block}
+.zm{position:absolute;right:10px;bottom:10px;display:grid;gap:6px;z-index:5}.zm button{width:42px;height:42px;padding:0;font-size:22px;border-radius:12px;background:var(--card)}
+#ldetail>.detail,#sdet .detail,#udet .detail,#detail>.detail{position:fixed!important;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-height:50vh;overflow:auto;z-index:40;border-radius:18px;border:1px solid var(--line);box-shadow:0 14px 44px rgba(11,26,47,.35);background:var(--card);padding-top:20px}
+#sdet:not(:has(.detail)),#udet:not(:has(.detail)){display:none}#sdet:has(.detail),#udet:has(.detail){border:0;box-shadow:none;background:none;height:0;overflow:visible}
+.detail .x{position:absolute;right:8px;top:6px;width:36px;min-height:36px;padding:0;border-radius:50%;font-size:20px}
+}
+</style></head><body>
+<header><div class="logo"><i></i><span>Tank<span style="color:#19c3b2">wise</span></span></div>
+<nav><a id="nvF" href="#fleet">Fleet</a><a id="nvL" href="#live">Live map</a><a id="nvT" href="#trips">Trips</a><a id="nvU" href="#fills">Fuel &amp; fills</a><a id="nvS" href="#stations">Stations</a><a id="nvA" href="#alerts">Fuel alerts <span class="tag bad">7</span></a></nav></header>
+<div id='tabbar' role='navigation' aria-label='Main'><a href='#alerts' data-h='alerts'><svg viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3 2 20h20L12 3zM12 10v4.5M12 17.5v.5'/></svg>Alerts</a><a href='#live' data-h='live'><svg viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z'/><circle cx='12' cy='10' r='2.5'/></svg>Live</a><a href='#trips' data-h='trips'><svg viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M5 4v17M5 4h12l-2 4 2 4H5'/></svg>Trips</a><a href='#fills' data-h='fills'><svg viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z'/></svg>Fills</a><a id='tbMore' data-h='more' role='button' tabindex='0'><svg viewBox='0 0 24 24' width='22' height='22' fill='currentColor'><circle cx='5' cy='12' r='1.7'/><circle cx='12' cy='12' r='1.7'/><circle cx='19' cy='12' r='1.7'/></svg>More</a></div>
+<div id='more'><a href='#fleet'>Fleet</a><a href='#stations'>Stations</a></div>
+<div id="av" style="padding:14px 24px 24px;max-width:1200px;margin:0 auto"><h1 style="font-size:18px;margin:0">Fuel alerts</h1><small style="color:var(--mute)">Fleet-wide · last 24h · Illustrative data. Every row opens the sample trip replay.</small>
+<div class="tiles"><div class="tile"><span>Open alerts</span><b>7</b></div><div class="tile"><span>Fuel unaccounted for</span><b>45.8 L</b> <small>≈ GHS 714</small></div><div class="tile"><span>Off-route refuels</span><b>2</b> <small>73 L</small></div><div class="tile"><span>Long idles</span><b>2</b> <small>105 min</small></div></div>
+<div class="chips" id="chips"><button class="on" data-f="all">All</button><button data-f="drop">Fuel drops</button><button data-f="off">Off-route refuels</button><button data-f="idle">Long idles</button></div>
+<div class="card" id="arows"></div></div>
+<div id='tv' style='display:none;padding:14px 24px 24px;max-width:1200px;margin:0 auto'><h1 style='font-size:18px;margin:0'>Trips</h1><small style='color:var(--mute)'>Completed trips · last 7 days · Illustrative data. Open a trip for its GPS replay (demo: every trip plays the same sample route).</small><div style='display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 10px;align-items:center'><input id='tq' placeholder='Search trip, plate or driver' style='flex:1;min-width:220px;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)'><div class='chips' id='tchips' style='margin:0'><button class='on' data-k='all'>All trips</button><button data-k='fl'>Flagged</button></div></div><div class='card' id='trows'></div></div>
+<div id='uv' style='display:none;padding:14px 24px 24px'><h1 style='font-size:18px;margin:0'>Fuel &amp; fills</h1><small style='color:var(--mute)'>Card transactions checked against the tank sensor and GPS · last 7 days · Illustrative data</small><div class='tiles t5' id='utiles'></div><div class='lgrid'><div><div class='chips' id='uchips'><button class='on' data-k='all'>All fills</button><button data-k='ok'>Verified</button><button data-k='flag'>Flagged</button></div><div class='card' id='urows'></div></div><div style='display:grid;gap:16px'><div class='card' id='udet'></div><div class='card' style='padding:12px 16px'><b>Daily fuel spend</b><div id='uchart'></div><small style='color:var(--mute)'>Green: verified. Red: flagged.</small></div></div></div></div>
+<div id='fv' style='display:none;padding:14px 24px 24px;max-width:1200px;margin:0 auto'><h1 style='font-size:18px;margin:0'>Fleet</h1><small style='color:var(--mute)'>12 vehicles · last 7 days · Illustrative data. Click a vehicle to find it on the live map.</small><div class='tiles t5' id='ftiles'></div><div class='chips' id='fchips'><button class='on' data-k='cons'>Highest consumption</button><button data-k='idle'>Most idle</button><button data-k='spend'>Highest spend</button><button data-k='al'>Alerts first</button></div><div class='card' id='frows'></div></div>
+<div id='sv' style='display:none;padding:14px 24px 24px'><h1 style='font-size:18px;margin:0'>Stations</h1><small style='color:var(--mute)'>9 stations around the routes · diesel prices and fleet card spend, last 7 days · Illustrative data</small><div class='tiles' id='stiles'></div><div class='lgrid'><div><div class='chips' id='schips'><button class='on' data-k='price'>Cheapest first</button><button data-k='used'>Most used</button><button data-k='mis'>Price mismatch</button></div><div class='card' id='srows'></div></div><div style='display:grid;gap:16px'><div class='card'><svg id='smap' viewBox='0 0 800 520' style='display:block;width:100%;height:auto' role='img' aria-label='Map of fuel stations with diesel prices'></svg></div><div class='card' id='sdet'></div></div></div></div>
+<div id='lv' style='display:none;padding:14px 24px 24px'><div style='display:flex;align-items:center;gap:12px;flex-wrap:wrap'><h1 style='font-size:18px;margin:0'>Live map</h1><span class='tag ok'>● Live</span><small style='color:var(--mute)' id='lClock'></small><small style='color:var(--mute);margin-left:auto'>Illustrative data</small></div><div class='tiles t5' id='ltiles'></div><div class='lgrid'><div class='card'><div class='mapwrap'><svg id='lmap' viewBox='0 0 800 520' role='img' aria-label='Live map of fleet vehicles and fuel stations'></svg><div class='layers'><label><input type='checkbox' id='lP' checked>Fuel stations</label><label><input type='checkbox' id='lL' checked>Plate labels</label></div><div class='legend'><span style='--c:var(--accent)'>Moving</span><span style='--c:var(--idle)'>Idling</span><span style='--c:#8a948f'>Parked</span><span style='--c:#7a4fb0'>Refuelling</span><span style='--c:var(--bad)'>Alert</span><span style='--c:var(--blue)'>Fuel station</span></div></div></div><div class='card'><div id='ldetail'></div><div style='padding:10px 16px;border-bottom:1px solid var(--line)'><input id='lq' placeholder='Search plate or driver' style='width:100%;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)'><div class='chips' id='lchips' style='margin:8px 0 0'><button class='on' data-f='all'>All</button><button data-f='move'>Moving</button><button data-f='idle'>Idling</button><button data-f='park'>Parked</button><button data-f='al'>Alerts</button></div></div><div class='pane' id='llist'></div></div></div></div>
+<div id="rv1" class="sub"><button id="back">‹ Back</button><div><h1>Trip replay · <span class="mono">TR-4821</span></h1><small>GR 2194-23 · Isuzu NPR · Driver Kwame Boateng · 7 Dec 2026 · Illustrative data</small></div></div>
+
+<div class="main" id="rv2">
+<div class="card">
+ <div class="mapwrap">
+  <svg id="map" viewBox="0 0 800 520" role="img" aria-label="Trip map with stops, idle time and nearby fuel stations"></svg>
+  <div class="layers">
+   <label><input type="checkbox" id="lPumps" checked>Fuel stations</label>
+   <label><input type="checkbox" id="lIdle" checked>Idle halos</label>
+   <label><input type="checkbox" id="lRadius" checked>Pump search radius</label>
+  </div>
+  <div class="veh"><b>GR 2194-23</b><span class="mono" style="color:var(--mute)">tank 90 L · diesel</span></div>
+  <div class="legend"><span style="--c:var(--idle)">Idle stop</span><span style="--c:var(--ok)">Refuel</span><span style="--c:var(--bad)">Suspicious drop</span><span style="--c:var(--blue)">Fuel station</span></div>
+ </div>
+ <div class="stats">
+  <div><span>Clock</span><b class="mono" id="sClock">06:00</b></div>
+  <div><span>Speed</span><b class="mono" id="sSpeed">0 km/h</b></div>
+  <div><span>Covered</span><b class="mono" id="sDist">0.0 km</b></div>
+  <div><span>Fuel</span><b class="mono" id="sFuel">46 L</b></div>
+  <div><span>Idle so far</span><b class="mono" id="sIdle">0 min</b></div>
+  <div><span>State</span><b id="sState">Parked</b></div>
+ </div>
+ <div class="spark"><svg id="spark" viewBox="0 0 800 70" style="width:100%;height:auto"></svg></div>
+ <div class="bar">
+  <button id="play" aria-label="Play or pause">▶ Play</button>
+  <input type="range" id="scrub" min="0" max="210" step="0.1" value="0" aria-label="Replay position">
+  <span class="mono" id="tlab">00:00 / 03:30</span>
+  <span class="sp" id="sp"><button data-s="5">5×</button><button data-s="15" class="on">15×</button><button data-s="40">40×</button></span>
+ </div>
+</div>
+
+<div class="card">
+ <div class="why" id="why"><h3>What fuel control sees on this trip</h3>
+<div class="wi" style="--c:var(--ok)" data-n="3"><b>Refuel verified · stop 3</b><span>Sensor +38.0 L, card receipt 38.0 L, pump on site. Safe to pay.</span></div>
+<div class="wi" style="--c:var(--bad)" data-n="4"><b>14.2 L unaccounted for · stop 4</b><span>Tank fell while parked, engine off, nearest pump 240 m away. About GHS 221 to investigate: siphoning or leak.</span></div>
+<div class="wi" style="--c:var(--idle)" data-n="2"><b>Idling cost · stops 1, 2, 3, 5</b><span>49 min engine-on idle burned about 3.1 L (GHS 47). The truck was stopped for 43% of the trip.</span></div></div>
+<div id="detail"></div>
+ <div class="tabs"><button class="on" data-t="stops">Stops</button><button data-t="fuel">Fuel events</button><button data-t="sum">Summary</button></div>
+ <div class="pane" id="pane"></div>
+</div>
+</div>
+
+<script src="app.js"></script>
+</body></html>

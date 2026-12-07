@@ -1,0 +1,11 @@
+{
+  "name": "tankwise",
+  "private": true,
+  "version": "0.1.0",
+  "description": "TankWise — fleet fuel control (frontend, backend, pitch)",
+  "scripts": {
+    "frontend": "npm --prefix frontend start",
+    "pitch": "npm --prefix pitch run studio",
+    "pitch:render": "npm --prefix pitch run render"
+  }
+}
