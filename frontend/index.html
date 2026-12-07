@@ -94,18 +94,22 @@ input:not([type]),input[type=text],input[type=search]{font-size:16px;min-height:
 /* —— list rows as cards (phone) —— */
 .arow.h,.frow.h{display:none}
 .arow,.frow{
-  display:grid;gap:6px 12px;padding:14px 16px;border-top:1px solid var(--line);cursor:pointer;
+  display:grid;gap:8px 12px;padding:14px 16px;border-top:1px solid var(--line);cursor:pointer;
   -webkit-tap-highlight-color:transparent;
 }
-.arow:first-child,.frow:first-child,.card>.arow:nth-child(2),.card>.frow:nth-child(2){border-top:0}
-.arow{grid-template-columns:1fr auto;align-items:start}
-.arow>span:nth-child(1){grid-column:1/-1} /* type */
-.arow>span:nth-child(2){min-width:0} /* vehicle */
-.arow>span:nth-child(5){justify-self:end;font-weight:800;font-size:1.05rem} /* amount */
-.arow>span:nth-child(3){grid-column:1/-1;color:var(--ink)} /* what */
+.card>.arow:nth-child(2),.card>.frow:nth-child(2){border-top:0}
+.arow{
+  grid-template-columns:1fr auto;
+  grid-template-areas:"type type" "veh amt" "what what" "when cta";
+  align-items:center;
+}
+.arow>span:nth-child(1){grid-area:type}
+.arow>span:nth-child(2){grid-area:veh;min-width:0}
+.arow>span:nth-child(3){grid-area:what;color:var(--ink);line-height:1.35}
 .arow>span:nth-child(3) small{display:block;margin-top:2px}
-.arow>span:nth-child(4){color:var(--mute);font-size:13px} /* when */
-.arow>span:nth-child(6){justify-self:end;color:var(--accent);font-weight:700;font-size:13px;min-height:44px;display:flex;align-items:center} /* cta */
+.arow>span:nth-child(4){grid-area:when;color:var(--mute);font-size:13px}
+.arow>span:nth-child(5){grid-area:amt;justify-self:end;font-weight:800;font-size:1.1rem}
+.arow>span:nth-child(6){grid-area:cta;justify-self:end;color:var(--accent);font-weight:700;font-size:13px;min-height:44px;display:flex;align-items:center}
 .frow{grid-template-columns:1fr 1fr;align-items:start}
 .frow>span:first-child{grid-column:1/-1}
 .frow>span[data-l]::before{content:attr(data-l);display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:2px}
@@ -227,12 +231,12 @@ svg#map,svg#lmap,svg#smap{display:block;width:100%;height:min(52vh,420px);backgr
   }
   .arow.h:hover,.frow.h:hover{background:var(--soft)}
   .arow{
-    grid-template-columns:140px 1.1fr 2fr 110px 90px 110px;gap:12px;align-items:center;
+    grid-template-columns:140px 1.1fr 2fr 110px 90px 110px;grid-template-areas:none;gap:12px;align-items:center;
   }
   .arow>span:nth-child(1),.arow>span:nth-child(2),.arow>span:nth-child(3),
-  .arow>span:nth-child(4),.arow>span:nth-child(5),.arow>span:nth-child(6){grid-column:auto;justify-self:auto;font-size:inherit;font-weight:inherit;min-height:0}
+  .arow>span:nth-child(4),.arow>span:nth-child(5),.arow>span:nth-child(6){grid-area:auto;grid-column:auto;justify-self:auto;font-size:inherit;font-weight:inherit;min-height:0}
   .arow>span:nth-child(5){font-weight:inherit}
-  .arow>span:nth-child(6){color:var(--accent);font-weight:600}
+  .arow>span:nth-child(6){color:var(--accent);font-weight:600;display:block}
   .frow{grid-template-columns:var(--c);gap:12px;align-items:center}
   .frow>span:first-child{grid-column:auto}
   .frow>span[data-l]::before{display:none!important}
