@@ -160,10 +160,14 @@ function ldet(){const d=$('ldetail'),v=selV;if(!v){d.innerHTML='';return}
  ${v.al?`<div class='alert'><b>${v.al}.</b> Review the trip to see where and when.</div>`:''}${v.f<25?`<div class='alert'><b>Low fuel.</b> Route this vehicle to the nearest open pump before its next job.</div>`:''}
  <button id='lGo' style='width:100%'>Open trip replay ›</button></div>`;$('lGo').onclick=()=>{pend=v.stop;location.hash='#replay'}}
 function llist(){const qv=$('lq').value.toLowerCase();
- $('llist').innerHTML=LV.map((v,i)=>({v,i})).filter(({v})=>(lf==='all'||(lf==='al'?(v.al||v.f<25):v.st===lf))&&(v.p+v.d).toLowerCase().includes(qv)).map(({v,i})=>`<div class='ev ${v===selV?'sel':''}' data-i='${i}'><div class='dot' style='--c:${sc[v.st][1]}'></div><div><h4>${v.p}<span class='tag ${v.al?'bad':v.f<25?'idle':''}'>${v.al?'Alert':v.f<25?'Low fuel':sc[v.st][0]}</span></h4><p><span data-m='${i}'></span> · ${v.d}</p><div class='fbar' style='height:4px;margin:6px 0 0'><i data-b='${i}'></i></div></div></div>`).join('')||"<p style='color:var(--mute)'>No vehicles match.</p>";
+ $('llist').innerHTML=LV.map((v,i)=>({v,i})).filter(({v})=>lmatch(v)&&(v.p+v.d).toLowerCase().includes(qv)).map(({v,i})=>`<div class='ev ${v===selV?'sel':''}' data-i='${i}'><div class='dot' style='--c:${sc[v.st][1]}'></div><div><h4>${v.p}<span class='tag ${v.al?'bad':v.f<25?'idle':''}'>${v.al?'Alert':v.f<25?'Low fuel':sc[v.st][0]}</span></h4><p><span data-m='${i}'></span> · ${v.d}</p><div class='fbar' style='height:4px;margin:6px 0 0'><i data-b='${i}'></i></div></div></div>`).join('')||"<p style='color:var(--mute)'>No vehicles match.</p>";
  $('llist').querySelectorAll('.ev[data-i]').forEach(e=>e.onclick=()=>lsel(+e.dataset.i));ltick()}
-function ltick(){if(!lon)return;const c=k=>LV.filter(v=>v.st===k).length;
- $('ltiles').innerHTML=[['Vehicles online',LV.length,''],['Moving',c('move'),''],['Idling',c('idle'),'engine on'],['Parked / refuelling',c('park')+c('fill'),''],['Need attention',LV.filter(v=>v.al||v.f<25).length,'alerts, low fuel']].map(x=>`<div class='tile'><span>${x[0]}</span><b>${x[1]}</b> <small>${x[2]}</small></div>`).join('');
+function lmatch(v){return lf==='all'||(lf==='al'?(v.al||v.f<25):lf==='stop'?(v.st==='park'||v.st==='fill'):v.st===lf)}
+function ltick(){if(!lon)return;const c=k=>LV.filter(v=>v.st===k).length;const atn=LV.filter(v=>v.al||v.f<25).length;
+ const pills=[['all',LV.length,'Online',''],['move',c('move'),'Moving','ok'],['idle',c('idle'),'Idling',''],['stop',c('park')+c('fill'),'Stopped',''],['al',atn,'Attention',atn?'warn':'']];
+ const host=$('ltiles');
+ if(!host.querySelector('.mpill'))host.innerHTML=pills.map(([f,n,lab,cls])=>`<button type='button' class='mpill ${cls}' data-f='${f}'><b>${n}</b><span>${lab}</span></button>`).join('');
+ pills.forEach(([f,n,,cls])=>{const el=host.querySelector(`[data-f='${f}']`);if(!el)return;el.querySelector('b').textContent=n;el.className=`mpill ${cls} ${lf===f?'on':''}`});
  sx('lClock','Updated '+new Date().toLocaleTimeString([],{hour12:false}));
  LV.forEach((v,i)=>{const m=document.querySelector(`[data-m='${i}']`),b=document.querySelector(`[data-b='${i}']`);if(m)m.textContent=v.st==='move'?v.sp+' km/h':v.st==='fill'?'Refuelling · '+Math.round(v.f)+'%':(v.st==='idle'?'Idling ':'Parked ')+dur(Math.floor(v.im));if(b){b.style.width=v.f+'%';b.style.background=v.f<25?'var(--bad)':''}});
  if(selV){const v=selV,np=nearAll(v).find(p=>p.o),L=v.f*.9,bar=$('dBar');sx('dFuel',L.toFixed(1)+' L · '+Math.round(v.f)+'%');sx('dRange','~'+Math.round(L/.27)+' km');sx('dSpd',v.st==='move'?v.sp+' km/h':'0 km/h');sx('dIdle',dur(Math.floor(v.im)));sx('dLoc',ll(v.x,v.y));sx('dPump',np.n+', '+np.m+' m');if(bar){bar.style.width=v.f+'%';bar.style.background=v.f<25?'var(--bad)':''}}}
@@ -174,7 +178,10 @@ function lstep(ts){if(!lon)return;const dt=Math.min(.1,(ts-llast)/1000);llast=ts
  requestAnimationFrame(lstep)}
 function liveOn(on){if(on&&!lon){lon=true;llast=performance.now();requestAnimationFrame(lstep);llist();if(pl!==null){if(LV[pl]!==selV)lsel(pl);pl=null}}else if(!on)lon=false}
 setInterval(ltick,1000);
-$('lq').oninput=llist;$('lchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;lf=b.dataset.f;[...$('lchips').children].forEach(x=>x.classList.toggle('on',x===b));llist()};
+$('lq').oninput=llist;
+function lfilter(f){lf=f;[...$('lchips').children].forEach(x=>x.classList.toggle('on',x.dataset.f===f||(f==='stop'&&x.dataset.f==='park')));llist()}
+$('lchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;lfilter(b.dataset.f)};
+$('ltiles').onclick=e=>{const b=e.target.closest('.mpill');if(!b)return;lfilter(b.dataset.f)};
 $('lP').onchange=e=>lg('lpumps').style.display=e.target.checked?'':'none';$('lL').onchange=e=>LV.forEach(v=>v.t.style.display=e.target.checked?'':'none');
 let pl=null,fk='cons',sk='price',ss=null;
 const money=n=>'GHS '+Math.round(n).toLocaleString('en-US');
