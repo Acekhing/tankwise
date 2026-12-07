@@ -200,6 +200,44 @@ svg#map,svg#lmap,svg#smap{display:block;width:100%;height:min(52vh,420px);backgr
 .rscrim{display:none;position:fixed;inset:0;z-index:65;background:rgba(11,26,47,.45);border:0;padding:0;margin:0}
 .rscrim.rscrim-on{display:block}
 
+/* replay: lock map+controls to one screen on phone (no page scroll) */
+body.replay-lock{overflow:hidden;height:100dvh;padding-bottom:0}
+body.replay-lock header{flex-shrink:0}
+body.replay-lock #rv1{
+  padding:8px 12px 6px;gap:10px;align-items:center;flex-shrink:0;
+}
+body.replay-lock #rv1 h1{font-size:1rem!important}
+body.replay-lock #rv1 small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.35}
+body.replay-lock #rv2{
+  display:flex;flex-direction:column;gap:0;
+  height:calc(100dvh - 52px - 64px - var(--bot));
+  max-height:calc(100dvh - 52px - 64px - var(--bot));
+  padding:0 10px 8px;overflow:hidden;margin:0;
+}
+body.replay-lock #rmain{
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+}
+body.replay-lock #rmain .mapwrap{flex:1 1 auto;min-height:140px;position:relative}
+body.replay-lock #rmain #map{height:100%!important;width:100%;display:block;touch-action:none}
+body.replay-lock #rmain .stats{
+  flex:0 0 auto;grid-template-columns:repeat(3,1fr);gap:4px 8px;
+  padding:8px 10px;border-top:1px solid var(--line);
+}
+body.replay-lock #rmain .stats div b{font-size:13px}
+body.replay-lock #rmain .stats div span{font-size:9px}
+body.replay-lock #rmain .spark{display:none}
+body.replay-lock #rmain .bar{
+  flex:0 0 auto;flex-wrap:nowrap;gap:8px;align-items:center;
+  padding:6px 10px 10px;overflow:hidden;
+}
+body.replay-lock #rmain .bar input[type=range]{flex:1 1 auto;order:0;height:28px;min-width:0}
+body.replay-lock #rmain .bar #tlab{display:none}
+body.replay-lock #rmain .bar #play{min-height:40px;padding:8px 12px;flex:0 0 auto}
+body.replay-lock #rmain .sp{display:flex;gap:4px;flex:0 0 auto}
+body.replay-lock #rmain .sp button{min-height:36px;padding:4px 8px;font-size:12px}
+body.replay-lock .rfab{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body.replay-lock #tabbar{position:fixed}
+
 /* —— Live map (phone: map-first) —— */
 #lv.live{padding:0 0 12px;display:flex;flex-direction:column;gap:0}
 .live-head{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:8px 14px 6px}
@@ -346,7 +384,7 @@ svg#map,svg#lmap,svg#smap{display:block;width:100%;height:min(52vh,420px);backgr
 <div id="rv1" class="sub"><button id="back">‹ Back</button><div><h1>Trip replay · <span class="mono">TR-4821</span></h1><small>GR 2194-23 · Isuzu NPR · Driver Kwame Boateng · 7 Dec 2026 · Illustrative data</small></div></div>
 
 <div class="main" id="rv2">
-<div class="card">
+<div class="card rmain" id="rmain">
  <div class="mapwrap">
   <svg id="map" viewBox="0 0 800 520" role="img" aria-label="Trip map with stops, idle time and nearby fuel stations"></svg>
   <div class="layers">
