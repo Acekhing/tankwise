@@ -175,33 +175,33 @@ svg#map,svg#lmap,svg#smap{display:block;width:100%;height:min(52vh,420px);backgr
 
 /* —— Live map (phone: map-first) —— */
 #lv.live{padding:0 0 12px;display:flex;flex-direction:column;gap:0}
-.live-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px 8px}
-.live-head h1{font-size:1.15rem!important;margin:0}
-.live-head #lClock{color:var(--mute);font-size:12px}
-.live-note{display:none;color:var(--mute);margin-left:auto;font-size:12px}
-.live-stage{border-radius:0;border-left:0;border-right:0;box-shadow:none;overflow:hidden}
-.live-map{position:relative;height:clamp(340px,62dvh,720px)}
-.live-map #lmap{height:100%!important;width:100%;display:block;touch-action:none}
+.live-head{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:8px 14px 6px}
+.live-head h1{font-size:1.05rem!important;margin:0}
+.live-head #lClock{color:var(--mute);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-note{display:none!important}
+.live-stage{border-radius:0;border:0;box-shadow:none;overflow:hidden;flex:0 0 auto}
+.live-map{position:relative;height:calc(100dvh - 52px - 40px - var(--bot) - 12px);min-height:360px}
+.live-map #lmap{height:100%!important;width:100%;display:block;touch-action:none;background:var(--land)}
 .live-pills{
   position:absolute;top:10px;left:0;right:0;z-index:8;
-  display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;
-  padding:0 12px 4px;scrollbar-width:none;pointer-events:auto;
+  display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  padding:0 10px;scrollbar-width:none;pointer-events:auto;
 }
 .live-pills::-webkit-scrollbar{display:none}
 .mpill{
-  flex:0 0 auto;min-width:76px;border:1px solid rgba(227,232,239,.95);
-  background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
-  border-radius:14px;padding:8px 12px;box-shadow:var(--sh);
-  display:flex;flex-direction:column;gap:1px;cursor:pointer;
+  flex:0 0 auto;min-width:68px;border:1px solid rgba(227,232,239,.9);
+  background:rgba(255,255,255,.94);backdrop-filter:blur(12px);
+  border-radius:999px;padding:7px 12px 6px;box-shadow:var(--sh);
+  display:flex;flex-direction:row;align-items:baseline;gap:6px;cursor:pointer;
   font:inherit;color:inherit;text-align:left;min-height:0;
 }
-.mpill b{font-size:1.15rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.mpill span{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.mpill b{font-size:1rem;font-weight:800;letter-spacing:-.02em;line-height:1}
+.mpill span{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .mpill.on{outline:2px solid var(--accent);background:#fff}
 .mpill.warn b{color:var(--bad)}
 .mpill.ok b{color:var(--accent)}
-.live-map .layers{top:72px;bottom:auto;left:auto;right:10px;z-index:7}
-.live-map .legend{max-width:calc(100% - 70px);z-index:6}
+.live-map .layers{top:58px;bottom:auto;left:auto;right:10px;z-index:7;padding:6px 8px;font-size:11px}
+.live-map .legend{display:none}
 .live-sheet{margin:10px 10px 0;border-radius:18px}
 .live-tools{padding:12px 14px;border-bottom:1px solid var(--line)}
 .live-tools input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px;min-height:44px}
@@ -225,11 +225,13 @@ svg#map,svg#lmap,svg#smap{display:block;width:100%;height:min(52vh,420px);backgr
   #av,#fv,#sv,#uv,#tv{padding:14px 24px 24px}
   #lv.live{padding:14px 24px 24px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"head head" "stage sheet";align-items:start}
   .live-head{grid-area:head;padding:0}
-  .live-note{display:inline}
+  .live-note{display:inline!important}
   .live-stage{grid-area:stage;border-radius:18px;border:1px solid var(--line);box-shadow:var(--sh)}
-  .live-map{height:min(70vh,640px)}
+  .live-map{height:min(70vh,640px);min-height:0}
   .live-pills{position:absolute;top:12px;left:12px;right:120px;padding:0}
+  .mpill{flex-direction:column;border-radius:14px;padding:8px 12px;gap:1px;align-items:flex-start}
   .live-map .layers{top:12px;bottom:auto;left:auto;right:12px}
+  .live-map .legend{display:flex}
   .live-sheet{grid-area:sheet;margin:0;max-height:min(70vh,640px);display:flex;flex-direction:column;overflow:hidden}
   #lv #llist{flex:1;overflow:auto;max-height:none}
   .sub{padding:22px 24px 6px}
