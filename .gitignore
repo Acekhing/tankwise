@@ -10,7 +10,6 @@ node_modules/
 *.pem
 .idea/
 .vscode/
-
 # pitch intermediates (keep scripts + final output)
 pitch/work/**/mp4frames/
 pitch/work/**/probe/
@@ -21,3 +20,4 @@ pitch/work/**/vo_lines/
 pitch/work/**/audit_*.png
 pitch/work/**/silent.mp4
 pitch/work/**/wide.mp4
+.vercel
