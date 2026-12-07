@@ -173,6 +173,33 @@ svg#map,svg#lmap,svg#smap{display:block;width:100%;height:min(52vh,420px);backgr
 #sdet:has(.detail),#udet:has(.detail){border:0;box-shadow:none;background:none;height:0;overflow:visible}
 .detail .x{position:absolute;right:8px;top:6px;width:40px;min-height:40px;padding:0;border-radius:50%;font-size:20px}
 
+/* replay timeline: FAB + bottom sheet on phone */
+.rsheet-bar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:8px 12px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2}
+.rsheet-bar .rgrab{grid-column:1/-1;justify-self:center;width:36px;height:4px;border-radius:99px;background:var(--line)}
+.rsheet-bar b{font-size:15px}
+.rsheet-bar .x{position:static;width:40px;min-height:40px}
+#rpanel{display:none}
+#rv2.sheet-open #rpanel{
+  display:block;position:fixed;left:0;right:0;bottom:0;z-index:70;
+  max-height:min(78vh,720px);overflow:auto;
+  border-radius:20px 20px 0 0;border:1px solid var(--line);
+  box-shadow:0 -12px 40px rgba(11,26,47,.28);
+  padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));
+}
+#rv2.sheet-open #detail>.detail{
+  position:static;left:auto;right:auto;bottom:auto;max-height:none;
+  box-shadow:none;border-radius:0;border:0;border-bottom:1px solid var(--line);padding-top:14px;
+}
+.rfab{
+  display:none;position:fixed;right:16px;bottom:calc(90px + env(safe-area-inset-bottom,0px));
+  z-index:55;gap:8px;align-items:center;
+  background:var(--navy);color:#fff;border:0;border-radius:999px;
+  padding:12px 18px;min-height:48px;font-weight:700;box-shadow:0 10px 28px rgba(11,26,47,.35);
+}
+.rfab.rfab-on{display:inline-flex}
+.rscrim{display:none;position:fixed;inset:0;z-index:65;background:rgba(11,26,47,.45);border:0;padding:0;margin:0}
+.rscrim.rscrim-on{display:block}
+
 /* —— Live map (phone: map-first) —— */
 #lv.live{padding:0 0 12px;display:flex;flex-direction:column;gap:0}
 .live-head{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:8px 14px 6px}
@@ -221,8 +248,9 @@ svg#map,svg#lmap,svg#smap{display:block;width:100%;height:min(52vh,420px);backgr
   nav a{color:inherit;text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer;transition:.15s;min-height:0}
   nav a:hover{background:rgba(255,255,255,.09);color:#fff}
   nav a.on{background:rgba(25,195,178,.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(25,195,178,.55)}
-  #tabbar,#more,.zm{display:none!important}
+  #tabbar,#more,.zm,.rfab,.rscrim,.rsheet-bar{display:none!important}
   .why{display:block}
+  #rpanel{display:block;position:static;max-height:none;overflow:visible;border-radius:18px;box-shadow:var(--sh);padding-bottom:0}
   #av,#fv,#sv,#uv,#tv{padding:14px 24px 24px}
   #lv.live{padding:14px 24px 24px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"head head" "stage sheet";align-items:start}
   .live-head{grid-area:head;padding:0}
@@ -346,7 +374,8 @@ svg#map,svg#lmap,svg#smap{display:block;width:100%;height:min(52vh,420px);backgr
  </div>
 </div>
 
-<div class="card">
+<div class="card rpanel" id="rpanel">
+ <div class="rsheet-bar"><i class="rgrab" aria-hidden="true"></i><b>Trip timeline</b><button type="button" id="rClose" class="x" aria-label="Close timeline">×</button></div>
  <div class="why" id="why"><h3>What fuel control sees on this trip</h3>
 <div class="wi" style="--c:var(--ok)" data-n="3"><b>Refuel verified · stop 3</b><span>Sensor +38.0 L, card receipt 38.0 L, pump on site. Safe to pay.</span></div>
 <div class="wi" style="--c:var(--bad)" data-n="4"><b>14.2 L unaccounted for · stop 4</b><span>Tank fell while parked, engine off, nearest pump 240 m away. About GHS 221 to investigate: siphoning or leak.</span></div>
@@ -356,6 +385,11 @@ svg#map,svg#lmap,svg#smap{display:block;width:100%;height:min(52vh,420px);backgr
  <div class="pane" id="pane"></div>
 </div>
 </div>
+<button type="button" id="rFab" class="rfab" aria-controls="rpanel" aria-expanded="false">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+  Timeline
+</button>
+<div id="rScrim" class="rscrim" hidden></div>
 
 <script src="app.js"></script>
 </body></html>
