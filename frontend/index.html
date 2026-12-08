@@ -270,6 +270,26 @@ body.replay-lock .rfab{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .mpill.ok b{color:var(--accent)}
 .live-map .layers{top:58px;bottom:auto;left:auto;right:10px;z-index:7;padding:6px 8px;font-size:11px}
 .live-map .legend{display:none}
+.sms-bubble{
+  background:#0b1a2f;color:#fff;border-radius:12px;padding:8px 10px 9px;
+  font:500 11px/1.35 "Plus Jakarta Sans",system-ui,sans-serif;
+  box-shadow:0 10px 24px rgba(11,26,47,.38);position:relative;
+  border:1px solid rgba(255,255,255,.08);pointer-events:none;
+}
+.sms-bubble b{display:flex;align-items:center;gap:5px;color:#5ddecf;font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin:0 0 4px}
+.sms-bubble b i{display:inline-block;width:12px;height:12px;border-radius:3px;background:linear-gradient(135deg,#19c3b2,#2f6fe4);position:relative;flex:0 0 auto}
+.sms-bubble b i:after{content:"";position:absolute;inset:2.5px 2px 3px;border:1.4px solid #fff;border-radius:1px;border-bottom-width:2px}
+.sms-bubble span{display:block;font-weight:600;font-size:11px;line-height:1.35;color:#eef3f8}
+.sms-bubble em{display:block;margin-top:3px;font-style:normal;font-size:9px;color:#93a4b8;font-weight:600}
+.sms-bubble:after{
+  content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;
+  border:6px solid transparent;border-top-color:#0b1a2f;border-bottom:0;
+}
+.sms-tip{pointer-events:none}
+.sms-tip.on .sms-bubble{outline:2px solid #19c3b2;outline-offset:1px}
+@keyframes smsFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.sms-tip{animation:smsFloat 2.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.sms-tip{animation:none}}
 .live-sheet{margin:10px 10px 0;border-radius:18px}
 .live-tools{padding:12px 14px;border-bottom:1px solid var(--line)}
 .live-tools input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px;min-height:44px}
@@ -375,8 +395,8 @@ body.replay-lock .rfab{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 <div class='live-stage card'><div class='mapwrap live-map'>
 <svg id='lmap' viewBox='0 0 800 520' role='img' aria-label='Live map of fleet vehicles and fuel stations'></svg>
 <div id='ltiles' class='live-pills' aria-label='Fleet snapshot'></div>
-<div class='layers'><label><input type='checkbox' id='lP' checked>Stations</label><label><input type='checkbox' id='lL' checked>Plates</label></div>
-<div class='legend'><span style='--c:var(--accent)'>Moving</span><span style='--c:var(--idle)'>Idling</span><span style='--c:#8a948f'>Parked</span><span style='--c:#7a4fb0'>Refuel</span><span style='--c:var(--bad)'>Alert</span><span style='--c:var(--blue)'>Station</span></div>
+<div class='layers'><label><input type='checkbox' id='lP' checked>Stations</label><label><input type='checkbox' id='lL' checked>Plates</label><label><input type='checkbox' id='lS' checked>SMS tips</label></div>
+<div class='legend'><span style='--c:var(--accent)'>Moving</span><span style='--c:var(--idle)'>Idling</span><span style='--c:#8a948f'>Parked</span><span style='--c:#7a4fb0'>Refuel</span><span style='--c:var(--bad)'>Alert</span><span style='--c:var(--blue)'>Station</span><span style='--c:#19c3b2'>SMS sent</span></div>
 </div></div>
 <div class='live-sheet card'>
 <div id='ldetail'></div>

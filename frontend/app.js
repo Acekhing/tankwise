@@ -137,13 +137,13 @@ const lg=id=>LM.querySelector('#'+id);
 P.forEach(p=>{const g=mk('g',{transform:`translate(${p.x},${p.y})`},lg('lpumps'));g.innerHTML=`<title>${p.n} · GHS ${p.p}/L · ${p.o?'open':'closed'}</title><rect x='-8' y='-8' width='16' height='16' rx='4' fill='var(--blue)' stroke='var(--card)' stroke-width='2'/><path d='M0 -4 C3 0 3.6 2 0 4.4 C-3.6 2 -3 0 0 -4Z' fill='#fff'/>`});
 const sc={move:['Moving','var(--accent)'],idle:['Idling','var(--idle)'],park:['Parked','#8a948f'],fill:['Refuelling','#7a4fb0']};
 const LV=[
-{p:'GR 2194-23',d:'Kwame Boateng',st:'park',f:73,spd:0,w:[[690,340]],al:'Fuel fell 14.2 L while parked, engine off',stop:4,e:0,im:190},
+{p:'GR 2194-23',d:'Kwame Boateng',st:'park',f:73,spd:0,w:[[690,340]],al:'Fuel fell 14.2 L while parked, engine off',stop:4,e:0,im:190,sms:{to:'+233 24 •• 8192',ago:'2 min ago',body:'TankWise alert: 14.2 L fuel drop while parked. Engine off. Open app to review.'}},
 {p:'GT 5530-22',d:'Esi Mensah',st:'move',f:52,spd:38,w:[[110,420],[200,380],[360,260],[450,230]],stop:2,e:1,im:0},
-{p:'GN 8812-21',d:'Yaw Darko',st:'idle',f:44,spd:0,w:[[480,440]],al:'Idling 58 min with engine on',stop:2,e:1,im:58},
-{p:'GE 4410-24',d:'Samuel Quaye',st:'move',f:22,spd:52,w:[[562,214],[690,340],[760,400]],stop:2,e:1,im:0},
+{p:'GN 8812-21',d:'Yaw Darko',st:'idle',f:44,spd:0,w:[[480,440]],al:'Idling 58 min with engine on',stop:2,e:1,im:58,sms:{to:'+233 20 •• 4410',ago:'6 min ago',body:'Idle alert: GN 8812-21 engine on 58 min at Tema Port gate.'}},
+{p:'GE 4410-24',d:'Samuel Quaye',st:'move',f:22,spd:52,w:[[562,214],[690,340],[760,400]],stop:2,e:1,im:0,sms:{to:'+233 27 •• 1033',ago:'11 min ago',body:'Low fuel: GE 4410-24 at 22%. Nearest open pump ~1.2 km.'}},
 {p:'GR 1076-22',d:'Ama Serwaa',st:'idle',f:61,spd:0,w:[[330,450]],al:'Idling 47 min with engine on',stop:2,e:1,im:47},
 {p:'GW 903-23',d:'Isaac Lartey',st:'fill',f:38,spd:0,w:[[612,416]],stop:3,e:0,im:6},
-{p:'GT 7745-20',d:'Unassigned',st:'park',f:18,spd:0,w:[[110,420]],al:'Fuel fell 22.0 L overnight',stop:4,e:0,im:660},
+{p:'GT 7745-20',d:'Unassigned',st:'park',f:18,spd:0,w:[[110,420]],al:'Fuel fell 22.0 L overnight',stop:4,e:0,im:660,sms:{to:'Fleet ops',ago:'18 min ago',body:'Overnight drop: GT 7745-20 lost 22.0 L at Achimota depot.'}},
 {p:'GX 220-25',d:'Abena Owusu',st:'move',f:66,spd:41,w:[[600,400],[470,440],[330,450],[150,430]],stop:2,e:1,im:0},
 {p:'GB 6041-24',d:'Joseph Tetteh',st:'move',f:80,spd:47,w:[[40,440],[200,380],[330,285],[405,198]],stop:2,e:1,im:0},
 {p:'GS 318-23',d:'Kofi Asare',st:'park',f:58,spd:0,w:[[420,205]],stop:2,e:0,im:12}];
@@ -151,26 +151,32 @@ let selV=null,lon=false,llast=0,lf='all',ring=null,selLines=[];
 const nearAll=v=>P.map(p=>({...p,m:Math.round(Math.hypot(p.x-v.x,p.y-v.y)*M/10)*10})).sort((a,b)=>a.m-b.m);
 const sx=(id,t)=>{const e=$(id);if(e)e.textContent=t};
 function pos(v){if(!v.seg.length)return;let s=v.s,i=0;while(i<v.seg.length-1&&s>v.seg[i]){s-=v.seg[i];i++}const a=v.w[i],b=v.w[i+1],f=s/v.seg[i];v.x=a[0]+(b[0]-a[0])*f;v.y=a[1]+(b[1]-a[1])*f;v.ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+90+(v.dir<0?180:0)}
+function smsBubble(v){
+ const s=v.sms;return `<div xmlns="http://www.w3.org/1999/xhtml" class="sms-bubble"><b><i></i>SMS sent · ${s.ago}</b><span>${s.body}</span><em>to ${s.to}</em></div>`}
 LV.forEach((v,i)=>{v.x=v.w[0][0];v.y=v.w[0][1];v.s=0;v.dir=1;v.ang=0;v.sp=v.spd;v.seg=[];v.tot=0;for(let k=1;k<v.w.length;k++){const l=Math.hypot(v.w[k][0]-v.w[k-1][0],v.w[k][1]-v.w[k-1][1]);v.seg.push(l);v.tot+=l}if(v.st==='move')v.s=v.tot*(.2+Math.random()*.5);pos(v);
- const g=mk('g',{style:'cursor:pointer',tabindex:0,role:'button','aria-label':v.p},lg('lveh'));v.g=g;
+ const g=mk('g',{style:'cursor:pointer',tabindex:0,role:'button','aria-label':v.p+(v.sms?' · SMS sent':'')},lg('lveh'));v.g=g;
  mk('circle',{r:16,fill:sc[v.st][1],opacity:.2},g);
  if(v.al)mk('circle',{r:15,fill:'none',stroke:'var(--bad)','stroke-width':2,class:'pulse'},g);
  v.a=mk('g',{},g);v.a.innerHTML=carIcon(sc[v.st][1],{sw:2.2});
  v.b=v.a.querySelector('.car-body');
  if(v.f<25){const b=mk('g',{transform:'translate(10,-10)'},g);b.innerHTML="<circle r='6' fill='var(--bad)' stroke='var(--card)' stroke-width='1.5'/><text y='3.5' text-anchor='middle' font-size='9' font-weight='700' fill='#fff'>!</text>"}
+ if(v.sms){const badge=mk('g',{transform:'translate(-12,-12)'},g);badge.innerHTML="<circle r='7' fill='#0b1a2f' stroke='var(--card)' stroke-width='1.5'/><path d='M-3.2-2.2h6.4v3.2c0 .7-.5 1.2-1.2 1.2H.6L-1.2 4.2v-2H-2c-.7 0-1.2-.5-1.2-1.2z' fill='#5ddecf'/>";
+  v.tip=mk('g',{class:'sms-tip',transform:`translate(0,${-36-(i%3)*4})`},g);
+  const fo=document.createElementNS(NS,'foreignObject');fo.setAttribute('x','-72');fo.setAttribute('y','-78');fo.setAttribute('width','144');fo.setAttribute('height','78');fo.style.overflow='visible';fo.innerHTML=smsBubble(v);v.tip.appendChild(fo)}
  v.t=mk('text',{x:14,y:-12,'font-size':10,'font-weight':600,fill:'var(--ink)',class:'lmk'},g,v.p);
  g.onclick=()=>lsel(i);g.onkeydown=e=>{if(e.key==='Enter')lsel(i)};
  g.setAttribute('transform',`translate(${v.x},${v.y})`);v.a.setAttribute('transform',`rotate(${v.ang})`)});
 function lsel(i){selV=selV===LV[i]?null:LV[i];const lr=lg('lr'),ll=lg('ll');lr.innerHTML='';ll.innerHTML='';selLines=[];ring=null;
  if(selV){ring=mk('circle',{r:600/M,fill:'var(--blue)','fill-opacity':.07,stroke:'var(--blue)','stroke-dasharray':'5 4'},lr);selLines=nearAll(selV).filter(p=>p.o).slice(0,3).map(p=>({p,el:mk('line',{stroke:'var(--blue)','stroke-width':1.5,'stroke-dasharray':'4 3'},ll)}))}
- LV.forEach(v=>{if(v.b){v.b.setAttribute('stroke',v===selV?'var(--ink)':'var(--card)');v.b.setAttribute('stroke-width',v===selV?'3':'2.2')}});ldet();llist();ltick()}
+ LV.forEach(v=>{if(v.b){v.b.setAttribute('stroke',v===selV?'var(--ink)':'var(--card)');v.b.setAttribute('stroke-width',v===selV?'3':'2.2')}if(v.tip)v.tip.classList.toggle('on',v===selV)});ldet();llist();ltick()}
 function ldet(){const d=$('ldetail'),v=selV;if(!v){d.innerHTML='';return}
- d.innerHTML=`<div class='detail'><h3>${v.p} <span class='tag ${v.al?'bad':''}' style='vertical-align:middle'>${sc[v.st][0]}</span></h3><small style='color:var(--mute)'>${v.d}</small><div class='fbar'><i id='dBar'></i></div>
- <div class='kv'><span>Fuel</span><b id='dFuel'></b><span>Range left</span><b id='dRange'></b><span>Speed</span><b id='dSpd'></b><span>Engine</span><b>${v.e?'On':'Off'}</b>${v.st==='move'?'':"<span>Stopped for</span><b id='dIdle'></b>"}<span>Position</span><b class='mono' id='dLoc'></b><span>Nearest open pump</span><b id='dPump'></b><span>Last ping</span><b>2 s ago</b></div>
+ d.innerHTML=`<div class='detail'><h3>${v.p} <span class='tag ${v.al?'bad':''}' style='vertical-align:middle'>${sc[v.st][0]}</span>${v.sms?" <span class='tag ok'>SMS sent</span>":''}</h3><small style='color:var(--mute)'>${v.d}</small><div class='fbar'><i id='dBar'></i></div>
+ <div class='kv'><span>Fuel</span><b id='dFuel'></b><span>Range left</span><b id='dRange'></b><span>Speed</span><b id='dSpd'></b><span>Engine</span><b>${v.e?'On':'Off'}</b>${v.st==='move'?'':"<span>Stopped for</span><b id='dIdle'></b>"}<span>Position</span><b class='mono' id='dLoc'></b><span>Nearest open pump</span><b id='dPump'></b><span>Last ping</span><b>2 s ago</b>${v.sms?"<span>SMS</span><b>"+v.sms.ago+" · "+v.sms.to+"</b>":''}</div>
+ ${v.sms?`<div class='alert' style='border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)'><b>SMS delivered.</b> “${v.sms.body}”</div>`:''}
  ${v.al?`<div class='alert'><b>${v.al}.</b> Review the trip to see where and when.</div>`:''}${v.f<25?`<div class='alert'><b>Low fuel.</b> Route this vehicle to the nearest open pump before its next job.</div>`:''}
  <button id='lGo' style='width:100%'>Open trip replay ›</button></div>`;$('lGo').onclick=()=>{pend=v.stop;location.hash='#replay'}}
 function llist(){const qv=$('lq').value.toLowerCase();
- $('llist').innerHTML=LV.map((v,i)=>({v,i})).filter(({v})=>lmatch(v)&&(v.p+v.d).toLowerCase().includes(qv)).map(({v,i})=>`<div class='ev ${v===selV?'sel':''}' data-i='${i}'><div class='dot' style='--c:${sc[v.st][1]}'></div><div><h4>${v.p}<span class='tag ${v.al?'bad':v.f<25?'idle':''}'>${v.al?'Alert':v.f<25?'Low fuel':sc[v.st][0]}</span></h4><p><span data-m='${i}'></span> · ${v.d}</p><div class='fbar' style='height:4px;margin:6px 0 0'><i data-b='${i}'></i></div></div></div>`).join('')||"<p style='color:var(--mute)'>No vehicles match.</p>";
+ $('llist').innerHTML=LV.map((v,i)=>({v,i})).filter(({v})=>lmatch(v)&&(v.p+v.d).toLowerCase().includes(qv)).map(({v,i})=>`<div class='ev ${v===selV?'sel':''}' data-i='${i}'><div class='dot' style='--c:${sc[v.st][1]}'></div><div><h4>${v.p}<span class='tag ${v.al?'bad':v.f<25?'idle':''}'>${v.al?'Alert':v.f<25?'Low fuel':sc[v.st][0]}</span>${v.sms?" <span class='tag ok'>SMS</span>":''}</h4><p><span data-m='${i}'></span> · ${v.d}${v.sms?' · SMS '+v.sms.ago:''}</p><div class='fbar' style='height:4px;margin:6px 0 0'><i data-b='${i}'></i></div></div></div>`).join('')||"<p style='color:var(--mute)'>No vehicles match.</p>";
  $('llist').querySelectorAll('.ev[data-i]').forEach(e=>e.onclick=()=>lsel(+e.dataset.i));ltick()}
 function lmatch(v){return lf==='all'||(lf==='al'?(v.al||v.f<25):lf==='stop'?(v.st==='park'||v.st==='fill'):v.st===lf)}
 function ltick(){if(!lon)return;const c=k=>LV.filter(v=>v.st===k).length;const atn=LV.filter(v=>v.al||v.f<25).length;
@@ -193,6 +199,7 @@ function lfilter(f){lf=f;[...$('lchips').children].forEach(x=>x.classList.toggle
 $('lchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;lfilter(b.dataset.f)};
 $('ltiles').onclick=e=>{const b=e.target.closest('.mpill');if(!b)return;lfilter(b.dataset.f)};
 $('lP').onchange=e=>lg('lpumps').style.display=e.target.checked?'':'none';$('lL').onchange=e=>LV.forEach(v=>v.t.style.display=e.target.checked?'':'none');
+$('lS').onchange=e=>LV.forEach(v=>{if(v.tip)v.tip.style.display=e.target.checked?'':'none'});
 let pl=null,fk='cons',sk='price',ss=null;
 const money=n=>'GHS '+Math.round(n).toLocaleString('en-US');
 const fcls=(v,a,b)=>v>b?'var(--bad)':v>a?'var(--idle)':'var(--ink)';
