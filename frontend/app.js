@@ -99,10 +99,11 @@ function frame(){const c=at(t);
  $("sState").textContent=!cs?"Moving":cs.k==="fuel"?"Refuelling":cs.k==="bad"?"Parked, engine off":"Idling";
  $("sState").style.color=!cs?"var(--ink)":cs.k==="bad"?"var(--bad)":cs.k==="fuel"?"var(--ok)":"var(--idle)";
  $("scrub").value=t;$("tlab").textContent=String(Math.floor(t/60)).padStart(2,"0")+":"+String(Math.floor(t%60)).padStart(2,"0")+" / 03:30";
- const sl=$("sl");if(sl){sl.setAttribute("x1",t/210*780+10);sl.setAttribute("x2",t/210*780+10)}}
-function loop(ts){if(!playing)return;const dt=(ts-last)/1000;last=ts;t+=dt*speed/ (speed>0?1:1)*0.4;if(t>=210){t=210;playing=false;$("play").textContent="↺ Replay";}frame();if(playing)requestAnimationFrame(loop)}
-$("play").onclick=()=>{if(t>=210)t=0;playing=!playing;$("play").textContent=playing?"❚❚ Pause":"▶ Play";if(playing){last=performance.now();requestAnimationFrame(loop)}};
-$("scrub").oninput=e=>{t=+e.target.value;frame()};
+ const sl=$("sl");if(sl){sl.setAttribute("x1",t/210*780+10);sl.setAttribute("x2",t/210*780+10)}
+ if(playing&&PZ[0])PZ[0].follow(c.x,c.y)}
+function loop(ts){if(!playing)return;const dt=(ts-last)/1000;last=ts;t+=dt*speed/ (speed>0?1:1)*0.4;if(t>=210){t=210;playing=false;$("play").textContent="↺ Replay";if(PZ[0])PZ[0].stopFollow()}frame();if(playing)requestAnimationFrame(loop)}
+$("play").onclick=()=>{if(t>=210)t=0;playing=!playing;$("play").textContent=playing?"❚❚ Pause":"▶ Play";if(playing){const c=at(t);if(PZ[0])PZ[0].follow(c.x,c.y,{snap:true});last=performance.now();requestAnimationFrame(loop)}else if(PZ[0])PZ[0].stopFollow()};
+$("scrub").oninput=e=>{t=+e.target.value;frame();if(playing&&PZ[0]){const c=at(t);PZ[0].follow(c.x,c.y,{snap:true})}};
 $("sp").onclick=e=>{const b=e.target.closest("button");if(!b)return;speed=+b.dataset.s;[...$("sp").children].forEach(x=>x.classList.toggle("on",x===b))};
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;[...document.querySelectorAll(".tabs button")].forEach(x=>x.classList.toggle("on",x===b));render()};
 $("lPumps").onchange=e=>q("pumps").style.display=e.target.checked?"":"none";
@@ -124,7 +125,8 @@ $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;flt=b.dat
 document.querySelectorAll("#why .wi").forEach(e=>e.onclick=()=>{sel=+e.dataset.n;t=S[sel-1].a;frame();render()});
 $("back").onclick=()=>{location.hash=lastH};
 function route(){if(location.hash!=="#replay"){lastH=location.hash||"#alerts";tripCtx=null}const r=location.hash==="#replay",l=location.hash==="#live";liveOn(l);$("lv").style.display=l?"":"none";$("nvL").classList.toggle("on",l);$("av").style.display=(r||l)?"none":"";const f=location.hash==="#fleet",s=location.hash==="#stations",u=location.hash==="#fills",tr=location.hash==="#trips";$("tv").style.display=tr?"":"none";if(tr)trender();$("uv").style.display=u?"":"none";$("nvU").classList.toggle("on",u);if(u)urender();$("fv").style.display=f?"":"none";$("sv").style.display=s?"":"none";$("nvF").classList.toggle("on",f);$("nvS").classList.toggle("on",s);if(f)frender();if(s)srender();$("av").style.display=(r||l||f||s||u||tr)?"none":"";$("rv1").style.display=r?"":"none";$("rv2").style.display=r?"":"none";$("nvA").classList.toggle("on",!r&&!l&&!f&&!s&&!u&&!tr);$("nvT").classList.toggle("on",r||tr);
- if(!r)rSheet(false);$("rFab").classList.toggle("rfab-on",r&&mob());document.body.classList.toggle("replay-lock",r&&mob());
+ if(!r){rSheet(false);playing=false;$("play").textContent="▶ Play";if(PZ[0]){PZ[0].stopFollow();if(mob())PZ[0].init();else map.setAttribute("viewBox","0 0 800 520")}}
+ $("rFab").classList.toggle("rfab-on",r&&mob());document.body.classList.toggle("replay-lock",r&&mob());
  if(r&&pend){sel=pend;t=S[sel-1].a;pend=null;playing=false;$("play").textContent="▶ Play";render();frame()}if(r)hdr();tabSync();if(r&&mob()){scrollTo(0,0);PZ[0]&&PZ[0].init()}else scrollTo(0,0)}
 function rSheet(on){const open=!!on&&mob();$("rv2").classList.toggle("sheet-open",open);$("rScrim").classList.toggle("rscrim-on",open);$("rScrim").hidden=!open;$("rFab").setAttribute("aria-expanded",open?"true":"false");if(open)$("rpanel").scrollTop=0}
 $("rFab").onclick=()=>rSheet(!$("rv2").classList.contains("sheet-open"));
@@ -293,11 +295,18 @@ function trender(){const q=$('tq').value.toLowerCase(),TC='--c:80px 1.3fr 120px 
 function hdr(){const c=tripCtx||{id:'TR-4821',v:'GR 2194-23',m:'Isuzu NPR',dr:'Kwame Boateng',date:'7 Dec 2026'};document.querySelector('#rv1 h1 .mono').textContent=c.id;document.querySelector('#rv1 small').textContent=`${c.v} · ${c.m} · Driver ${c.dr} · ${c.date} · Demo: route and stops are the sample trip`}
 $('tq').oninput=trender;$('tchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;tk=b.dataset.k;[...$('tchips').children].forEach(x=>x.classList.toggle('on',x===b));trender()};
 const mob=()=>matchMedia('(max-width:760px)').matches;
-function panzoom(svg){const W0=800,H0=520;let cx=400,cy=260,s=1,sMin=.4,moved=false,d0=0,s0=1,sx0=0,sy0=0;const pts=new Map();
+function panzoom(svg){const W0=800,H0=520;let cx=400,cy=260,s=1,sMin=.4,moved=false,d0=0,s0=1,sx0=0,sy0=0,following=false;const pts=new Map();
  const dim=()=>{const r=svg.getBoundingClientRect();return[r.width||360,r.height||420]};
  const apply=()=>{const[W,H]=dim();cx=Math.max(0,Math.min(W0,cx));cy=Math.max(0,Math.min(H0,cy));s=Math.max(sMin,Math.min(5,s));svg.setAttribute('viewBox',`${cx-W/s/2} ${cy-H/s/2} ${W/s} ${H/s}`)};
- const init=()=>{const[W,H]=dim();sMin=Math.min(W/W0,H/H0);s=Math.max(W/W0,H/H0);cx=W0/2;cy=H0/2;apply()};
- svg.addEventListener('pointerdown',e=>{if(!mob())return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);s0=s}sx0=e.clientX;sy0=e.clientY;moved=false});
+ const init=()=>{const[W,H]=dim();sMin=Math.min(W/W0,H/H0)||.4;s=Math.max(W/W0,H/H0);cx=W0/2;cy=H0/2;following=false;apply()};
+ const followZoom=()=>{const[W,H]=dim();return Math.max((sMin||.4)*1.4,Math.min(4.2,Math.min(W/240,H/170)))};
+ const follow=(x,y,opts={})=>{
+  const[W,H]=dim();if(!sMin||sMin<=0)sMin=Math.min(W/W0,H/H0)||.4;
+  following=true;const target=opts.s??followZoom();
+  if(opts.snap){s=target;cx=x;cy=y}else{s+=(target-s)*.14;cx+=(x-cx)*.22;cy+=(y-cy)*.22}
+  apply()};
+ const stopFollow=()=>{following=false};
+ svg.addEventListener('pointerdown',e=>{if(!mob())return;following=false;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);s0=s}sx0=e.clientX;sy0=e.clientY;moved=false});
  svg.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;
   if(pts.size===2){const o=[...pts.entries()].find(([k])=>k!==e.pointerId)[1];p.x=e.clientX;p.y=e.clientY;s=s0*Math.hypot(p.x-o.x,p.y-o.y)/d0;moved=true;apply();return}
   if(!moved&&Math.hypot(e.clientX-sx0,e.clientY-sy0)<8)return;
@@ -306,8 +315,8 @@ function panzoom(svg){const W0=800,H0=520;let cx=400,cy=260,s=1,sMin=.4,moved=fa
  const up=e=>{pts.delete(e.pointerId);if(moved)setTimeout(()=>{moved=false},60)};
  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);svg.addEventListener('click',e=>{if(moved)e.stopPropagation()},true);
  const w=svg.parentElement;w.style.position='relative';const z=document.createElement('div');z.className='zm';z.innerHTML="<button aria-label='Zoom in'>+</button><button aria-label='Zoom out'>−</button>";w.appendChild(z);
- z.children[0].onclick=()=>{s*=1.5;apply()};z.children[1].onclick=()=>{s/=1.5;apply()};
- return{init}}
+ z.children[0].onclick=()=>{following=false;s*=1.5;apply()};z.children[1].onclick=()=>{following=false;s/=1.5;apply()};
+ return{init,follow,stopFollow,isFollowing:()=>following}}
 const MAPS=[map,LM,SM],PZ=MAPS.map(panzoom);
 function tabSync(){const h=location.hash.slice(1)||'alerts',m={alerts:'alerts',live:'live',trips:'trips',replay:'trips',fills:'fills',fleet:'more',stations:'more'}[h]||'alerts';document.querySelectorAll('#tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.h===m));$('more').style.display='none';if(mob())PZ.forEach(p=>p.init())}
 $('tbMore').onclick=()=>{const m=$('more');m.style.display=m.style.display==='block'?'none':'block'};
