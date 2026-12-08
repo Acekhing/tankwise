@@ -41,6 +41,9 @@ map.innerHTML=`
 <g id="radius"></g><g id="links"></g><g id="pumps"></g><g id="routeG"></g><g id="stopsG"></g><g id="veh"></g>`;
 const q=(id)=>map.querySelector("#"+id);
 function mk(tag,at,parent,html){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(html)e.innerHTML=html;parent.appendChild(e);return e}
+// Top-down car marker (nose = up). Rotate the wrapper to point along the route.
+function carIcon(fill,opts={}){const sw=opts.sw??2,id=opts.id?` id="${opts.id}"`:"";
+ return `<g${id}><rect class="car-body" x="-6" y="-12" width="12" height="22" rx="3.5" fill="${fill}" stroke="var(--card)" stroke-width="${sw}"/><rect x="-4.2" y="-9" width="8.4" height="5.5" rx="1.4" fill="#fff" opacity=".92"/><rect x="-4.2" y="2.5" width="8.4" height="4" rx="1.1" fill="#fff" opacity=".5"/><circle cx="-5.2" cy="-6" r="1.7" fill="${fill}" stroke="var(--card)" stroke-width="1"/><circle cx="5.2" cy="-6" r="1.7" fill="${fill}" stroke="var(--card)" stroke-width="1"/><circle cx="-5.2" cy="5.5" r="1.7" fill="${fill}" stroke="var(--card)" stroke-width="1"/><circle cx="5.2" cy="5.5" r="1.7" fill="${fill}" stroke="var(--card)" stroke-width="1"/><path d="M-3.2-12.2h6.4l.8 1.6h-8z" fill="#fff" opacity=".35"/></g>`}
 // pumps
 P.forEach(p=>{const g=mk("g",{transform:`translate(${p.x},${p.y})`,class:"pump-g"},q("pumps"));g.innerHTML=`<title>${p.n} · GHS ${p.p}/L · ${p.o?"open":"closed"}</title><rect x="-8" y="-8" width="16" height="16" rx="4" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/><path d="M0 -4 C3 0 3.6 2 0 4.4 C-3.6 2 -3 0 0 -4Z" fill="#fff"/>`});
 // route (faint full + progress)
@@ -57,7 +60,7 @@ S.forEach(s=>{const g=mk("g",{style:"cursor:pointer",tabindex:0,role:"button","a
  if(dm>0){const lab=mk("g",{transform:`translate(${s.x+16},${s.y-18})`},g);lab.innerHTML=`<rect width="${String(dur(dm)).length*6.4+12}" height="18" rx="9" fill="var(--card)" stroke="var(--line)"/><text x="7" y="12.5" font-size="11" fill="var(--ink)" font-weight="600">${dur(dm)} idle</text>`}
  g.onclick=()=>select(s.n);g.onkeydown=e=>{if(e.key==="Enter")select(s.n)}});
 // vehicle
-const veh=mk("g",{},q("veh"));veh.innerHTML=`<circle r="9" fill="var(--ink)" stroke="var(--card)" stroke-width="3"/><path d="M0 -5 L4 4 L0 2 L-4 4Z" fill="var(--card)" id="arrow"/>`;
+const veh=mk("g",{},q("veh"));veh.innerHTML=`<circle r="14" fill="var(--ink)" opacity=".16"/>`+carIcon("var(--ink)",{id:"arrow",sw:2.5});
 // spark: fuel curve
 const sp=$("spark");
 function drawSpark(){const pts=[];for(let m=0;m<=210;m+=2){pts.push((m/210*780+10)+","+(60-at(m).fuel/90*50))}
@@ -148,17 +151,17 @@ const sx=(id,t)=>{const e=$(id);if(e)e.textContent=t};
 function pos(v){if(!v.seg.length)return;let s=v.s,i=0;while(i<v.seg.length-1&&s>v.seg[i]){s-=v.seg[i];i++}const a=v.w[i],b=v.w[i+1],f=s/v.seg[i];v.x=a[0]+(b[0]-a[0])*f;v.y=a[1]+(b[1]-a[1])*f;v.ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+90+(v.dir<0?180:0)}
 LV.forEach((v,i)=>{v.x=v.w[0][0];v.y=v.w[0][1];v.s=0;v.dir=1;v.ang=0;v.sp=v.spd;v.seg=[];v.tot=0;for(let k=1;k<v.w.length;k++){const l=Math.hypot(v.w[k][0]-v.w[k-1][0],v.w[k][1]-v.w[k-1][1]);v.seg.push(l);v.tot+=l}if(v.st==='move')v.s=v.tot*(.2+Math.random()*.5);pos(v);
  const g=mk('g',{style:'cursor:pointer',tabindex:0,role:'button','aria-label':v.p},lg('lveh'));v.g=g;
- mk('circle',{r:15,fill:sc[v.st][1],opacity:.22},g);
- if(v.al)mk('circle',{r:14,fill:'none',stroke:'var(--bad)','stroke-width':2,class:'pulse'},g);
- v.b=mk('circle',{r:8,fill:sc[v.st][1],stroke:'var(--card)','stroke-width':2.5},g);
- v.a=mk('path',{d:v.st==='move'?'M0 -5 L4 4 L0 2 L-4 4Z':'M-3 -3h6v6h-6z',fill:'#fff'},g);
- if(v.f<25){const b=mk('g',{transform:'translate(8,-8)'},g);b.innerHTML="<circle r='6' fill='var(--bad)' stroke='var(--card)' stroke-width='1.5'/><text y='3.5' text-anchor='middle' font-size='9' font-weight='700' fill='#fff'>!</text>"}
- v.t=mk('text',{x:13,y:-10,'font-size':10,'font-weight':600,fill:'var(--ink)',class:'lmk'},g,v.p);
+ mk('circle',{r:16,fill:sc[v.st][1],opacity:.2},g);
+ if(v.al)mk('circle',{r:15,fill:'none',stroke:'var(--bad)','stroke-width':2,class:'pulse'},g);
+ v.a=mk('g',{},g);v.a.innerHTML=carIcon(sc[v.st][1],{sw:2.2});
+ v.b=v.a.querySelector('.car-body');
+ if(v.f<25){const b=mk('g',{transform:'translate(10,-10)'},g);b.innerHTML="<circle r='6' fill='var(--bad)' stroke='var(--card)' stroke-width='1.5'/><text y='3.5' text-anchor='middle' font-size='9' font-weight='700' fill='#fff'>!</text>"}
+ v.t=mk('text',{x:14,y:-12,'font-size':10,'font-weight':600,fill:'var(--ink)',class:'lmk'},g,v.p);
  g.onclick=()=>lsel(i);g.onkeydown=e=>{if(e.key==='Enter')lsel(i)};
  g.setAttribute('transform',`translate(${v.x},${v.y})`);v.a.setAttribute('transform',`rotate(${v.ang})`)});
 function lsel(i){selV=selV===LV[i]?null:LV[i];const lr=lg('lr'),ll=lg('ll');lr.innerHTML='';ll.innerHTML='';selLines=[];ring=null;
  if(selV){ring=mk('circle',{r:600/M,fill:'var(--blue)','fill-opacity':.07,stroke:'var(--blue)','stroke-dasharray':'5 4'},lr);selLines=nearAll(selV).filter(p=>p.o).slice(0,3).map(p=>({p,el:mk('line',{stroke:'var(--blue)','stroke-width':1.5,'stroke-dasharray':'4 3'},ll)}))}
- LV.forEach(v=>v.b.setAttribute('stroke',v===selV?'var(--ink)':'var(--card)'));ldet();llist();ltick()}
+ LV.forEach(v=>{if(v.b){v.b.setAttribute('stroke',v===selV?'var(--ink)':'var(--card)');v.b.setAttribute('stroke-width',v===selV?'3':'2.2')}});ldet();llist();ltick()}
 function ldet(){const d=$('ldetail'),v=selV;if(!v){d.innerHTML='';return}
  d.innerHTML=`<div class='detail'><h3>${v.p} <span class='tag ${v.al?'bad':''}' style='vertical-align:middle'>${sc[v.st][0]}</span></h3><small style='color:var(--mute)'>${v.d}</small><div class='fbar'><i id='dBar'></i></div>
  <div class='kv'><span>Fuel</span><b id='dFuel'></b><span>Range left</span><b id='dRange'></b><span>Speed</span><b id='dSpd'></b><span>Engine</span><b>${v.e?'On':'Off'}</b>${v.st==='move'?'':"<span>Stopped for</span><b id='dIdle'></b>"}<span>Position</span><b class='mono' id='dLoc'></b><span>Nearest open pump</span><b id='dPump'></b><span>Last ping</span><b>2 s ago</b></div>
