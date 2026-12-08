@@ -152,7 +152,8 @@ const nearAll=v=>P.map(p=>({...p,m:Math.round(Math.hypot(p.x-v.x,p.y-v.y)*M/10)*
 const sx=(id,t)=>{const e=$(id);if(e)e.textContent=t};
 function pos(v){if(!v.seg.length)return;let s=v.s,i=0;while(i<v.seg.length-1&&s>v.seg[i]){s-=v.seg[i];i++}const a=v.w[i],b=v.w[i+1],f=s/v.seg[i];v.x=a[0]+(b[0]-a[0])*f;v.y=a[1]+(b[1]-a[1])*f;v.ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+90+(v.dir<0?180:0)}
 function smsBubble(v){
- const s=v.sms;return `<div xmlns="http://www.w3.org/1999/xhtml" class="sms-bubble"><b><i></i>SMS sent · ${s.ago}</b><span>${s.body}</span><em>to ${s.to}</em></div>`}
+ const s=v.sms,short=s.body.length>42?s.body.slice(0,40).replace(/\s+\S*$/,'')+'…':s.body;
+ return `<div xmlns="http://www.w3.org/1999/xhtml" class="sms-bubble"><b><i></i>SMS · ${s.ago.replace(' min ago','m')}</b><span>${short}</span></div>`}
 LV.forEach((v,i)=>{v.x=v.w[0][0];v.y=v.w[0][1];v.s=0;v.dir=1;v.ang=0;v.sp=v.spd;v.seg=[];v.tot=0;for(let k=1;k<v.w.length;k++){const l=Math.hypot(v.w[k][0]-v.w[k-1][0],v.w[k][1]-v.w[k-1][1]);v.seg.push(l);v.tot+=l}if(v.st==='move')v.s=v.tot*(.2+Math.random()*.5);pos(v);
  const g=mk('g',{style:'cursor:pointer',tabindex:0,role:'button','aria-label':v.p+(v.sms?' · SMS sent':'')},lg('lveh'));v.g=g;
  mk('circle',{r:16,fill:sc[v.st][1],opacity:.2},g);
@@ -160,9 +161,9 @@ LV.forEach((v,i)=>{v.x=v.w[0][0];v.y=v.w[0][1];v.s=0;v.dir=1;v.ang=0;v.sp=v.spd;
  v.a=mk('g',{},g);v.a.innerHTML=carIcon(sc[v.st][1],{sw:2.2});
  v.b=v.a.querySelector('.car-body');
  if(v.f<25){const b=mk('g',{transform:'translate(10,-10)'},g);b.innerHTML="<circle r='6' fill='var(--bad)' stroke='var(--card)' stroke-width='1.5'/><text y='3.5' text-anchor='middle' font-size='9' font-weight='700' fill='#fff'>!</text>"}
- if(v.sms){const badge=mk('g',{transform:'translate(-12,-12)'},g);badge.innerHTML="<circle r='7' fill='#0b1a2f' stroke='var(--card)' stroke-width='1.5'/><path d='M-3.2-2.2h6.4v3.2c0 .7-.5 1.2-1.2 1.2H.6L-1.2 4.2v-2H-2c-.7 0-1.2-.5-1.2-1.2z' fill='#5ddecf'/>";
-  v.tip=mk('g',{class:'sms-tip',transform:`translate(0,${-36-(i%3)*4})`},g);
-  const fo=document.createElementNS(NS,'foreignObject');fo.setAttribute('x','-72');fo.setAttribute('y','-78');fo.setAttribute('width','144');fo.setAttribute('height','78');fo.style.overflow='visible';fo.innerHTML=smsBubble(v);v.tip.appendChild(fo)}
+ if(v.sms){const badge=mk('g',{transform:'translate(-11,-11)'},g);badge.innerHTML="<circle r='5.5' fill='#0b1a2f' stroke='var(--card)' stroke-width='1.2'/><path d='M-2.4-1.6h4.8v2.4c0 .5-.4.9-.9.9H.4L-.9 3.2v-1.5H-1.5c-.5 0-.9-.4-.9-.9z' fill='#5ddecf'/>";
+  v.tip=mk('g',{class:'sms-tip',transform:`translate(0,${-28-(i%3)*3})`},g);
+  const fo=document.createElementNS(NS,'foreignObject');fo.setAttribute('x','-54');fo.setAttribute('y','-52');fo.setAttribute('width','108');fo.setAttribute('height','52');fo.style.overflow='visible';fo.innerHTML=smsBubble(v);v.tip.appendChild(fo)}
  v.t=mk('text',{x:14,y:-12,'font-size':10,'font-weight':600,fill:'var(--ink)',class:'lmk'},g,v.p);
  g.onclick=()=>lsel(i);g.onkeydown=e=>{if(e.key==='Enter')lsel(i)};
  g.setAttribute('transform',`translate(${v.x},${v.y})`);v.a.setAttribute('transform',`rotate(${v.ang})`)});
